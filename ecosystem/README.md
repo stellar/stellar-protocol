@@ -105,6 +105,7 @@ All SEPs have individuals fulfilling the following roles:
 | [SEP-0059](sep-0059.md) | External Account API                                           | Anthony Barker                                                       | Draft                |
 | [SEP-0060](sep-0060.md) | Wallet Provider Discovery                                      | Aristides Staffieri                                                  | Draft                |
 | [SEP-0061](sep-0061.md) | Trustline Onboarder.                                           | The Aha Company, Willem Wyndham, Enzo Soyer, Pamphile Roy, Hugo Heer | Draft                |
+| [SEP-0062](sep-0062.md) | Soroban Token Metadata Storage                                 | Leigh McCulloch                                                      | Draft                |
 
 ### Abandoned Proposals
 
