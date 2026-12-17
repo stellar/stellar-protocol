@@ -3,6 +3,7 @@
 ```
 SEP: To Be Assigned
 Title: <SEP title>
+Maintainer: <name with GitHub handle of the person responsible for reviewing changes to the SEP, optionally preceded by the company they represent, omit if there is a single author>
 Author: <list of authors' names with GitHub handles separated by commas>
 Status: Draft
 Created: <date created on, in ISO 8601 (yyyy-mm-dd) format>
