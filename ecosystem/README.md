@@ -14,7 +14,9 @@ All SEPs have individuals fulfilling the following roles:
   is the author. The maintainer is responsible for reviewing changes to the
   SEP. For SEPs that have ecosystem adoption, SDF may identify or become a
   maintainer of last resort. A maintainer of last resort steps in and acts as
-  the maintainer if the maintainer ceases to respond or engage.
+  the maintainer if the maintainer ceases to respond or engage. SEPs with
+  multiple authors must list the maintainer in the preamble, so that it is
+  unambiguous who needs to approve changes to the SEP.
 
 ## SEP Status Terms
 
@@ -182,6 +184,10 @@ following:
 - Do not add the proposal to the `ecosystem/README.md` as it increases the
   chance of conflicts at merge time. The proposal will be added to the readme
   by a maintainer.
+- List everyone who has authored the proposal, including yourself, as the
+  `Author`. If there are multiple authors, list yourself as the `Maintainer`,
+  optionally preceded by the company you represent. If there is a single
+  author, the author is the maintainer and `Maintainer` can be omitted.
 - Include GitHub handles or emails for all authors listed. GitHub handles are
   preferred, because GitHub handles for authors will get mentioned on PRs
   opened against existing proposals.
