@@ -97,12 +97,18 @@ jobs:
               'Thanks for helping improve the Stellar ecosystem! 🚀',
             ].join('\n');
 
-            // Perform the side effects (lock, convert to draft) BEFORE posting the
-            // guidance comment. The comment carries the idempotency marker that the
-            // guard above checks, so it must be the last step: if locking or the
-            // draft conversion fails, no marker is left behind and a rerun or
-            // reopened event will retry the whole sequence instead of short-circuiting
-            // on the marker with the PR left unlocked or not a draft.
+            // Post the guidance comment BEFORE locking: once the PR is locked the
+            // GITHUB_TOKEN can no longer comment on it. The comment carries the
+            // idempotency marker checked above, so if locking or the draft
+            // conversion below fails, a rerun will not retry them; lock or convert
+            // the PR by hand in that case.
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pull_number,
+              body,
+            });
+
             await github.rest.issues.lock({
               owner,
               repo,
@@ -127,14 +133,5 @@ jobs:
               );
               core.info(`Converted PR #${pull_number} to a draft.`);
             }
-
-            // Post the guidance comment last; its marker records that the sequence
-            // completed so the guard above can skip subsequent runs.
-            await github.rest.issues.createComment({
-              owner,
-              repo,
-              issue_number: pull_number,
-              body,
-            });
 
             core.info(`Locked PR #${pull_number} and posted the SEP proposal guidance.`);
