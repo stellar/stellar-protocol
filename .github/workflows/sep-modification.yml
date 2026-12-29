@@ -2,9 +2,9 @@ name: 'SEP Modification'
 
 # When a PR modifies existing files in the ecosystem/ directory it is proposing
 # a change to an existing SEP. Changes to an existing SEP should start as a
-# discussion and be reviewed by the SEP's original authors, so this workflow
+# discussion and be reviewed by the SEP's maintainers, so this workflow
 # converts the PR to a draft and posts a comment that explains the process and
-# mentions the authors listed in each modified SEP. Unlike the New SEP Proposal
+# mentions the maintainers and authors listed in each modified SEP. Unlike the New SEP Proposal
 # workflow, the PR is not locked, since collaboration on the change itself is
 # welcome on the PR.
 #
@@ -34,7 +34,7 @@ jobs:
   sep-modification:
     runs-on: ubuntu-slim
     steps:
-      - name: Convert PR to draft and mention SEP authors
+      - name: Convert PR to draft and mention SEP maintainers and authors
         uses: actions/github-script@v7
         with:
           script: |
@@ -100,8 +100,8 @@ jobs:
             }
 
             // Read each modified SEP at the PR's base commit (trusted content
-            // from this repository, not the PR head) and pull the author GitHub
-            // handles and the discussion link out of its preamble.
+            // from this repository, not the PR head) and pull the maintainer
+            // and author GitHub handles and the discussion link out of its preamble.
             const prAuthor = context.payload.pull_request.user.login.toLowerCase();
             const baseSha = context.payload.pull_request.base.sha;
             const sepInfos = [];
@@ -114,7 +114,7 @@ jobs:
               });
               const content = Buffer.from(res.data.content, 'base64').toString('utf8');
 
-              // Handles appear in the preamble's Author(s) line as <@handle>,
+              // Handles appear in the preamble's Maintainer and Author lines as <@handle>,
               // (@handle), or bare @handle. Require the @ to follow the line
               // start, whitespace, or an opening bracket so the domain part of
               // author emails is never picked up as a handle, and validate the
@@ -123,15 +123,21 @@ jobs:
               // partially matched and misattributed to an unrelated user.
               // Authors listed without a handle (plain names, emails,
               // companies) are skipped.
-              const authorLine =
-                content.match(/^Authors?:(.*)$/m)?.[1] ?? '';
-              const handles = [
-                ...authorLine.matchAll(/(?:^|[\s<(,])@([^\s<>(),]+)/g),
-              ]
-                .map((m) => m[1])
-                .filter((h) => /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(h))
-                .filter((h) => h.toLowerCase() !== prAuthor);
-              const uniqueHandles = [...new Set(handles)];
+              const handlesOf = (field) => {
+                const line =
+                  content.match(new RegExp(`^${field}:(.*)$`, 'm'))?.[1] ?? '';
+                const handles = [
+                  ...line.matchAll(/(?:^|[\s<(,])@([^\s<>(),]+)/g),
+                ]
+                  .map((m) => m[1])
+                  .filter((h) => /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/.test(h))
+                  .filter((h) => h.toLowerCase() !== prAuthor);
+                return [...new Set(handles)];
+              };
+              const maintainers = handlesOf('Maintainer');
+              const authors = handlesOf('Authors?').filter(
+                (h) => !maintainers.includes(h)
+              );
 
               // Discussion lines aren't always a single bare URL: some SEPs
               // list multiple comma-separated URLs, others wrap the URL in
@@ -147,7 +153,7 @@ jobs:
                 urls[0] ??
                 null;
 
-              sepInfos.push({ filename: f.filename, handles: uniqueHandles, discussion });
+              sepInfos.push({ filename: f.filename, maintainers, authors, discussion });
             }
 
             const defaultBranch = context.payload.repository.default_branch;
@@ -158,8 +164,11 @@ jobs:
             const sepLines = sepInfos.map((s) => {
               const fileUrl = `https://github.com/${owner}/${repo}/blob/${defaultBranch}/${s.filename}`;
               const parts = [`- [\`${s.filename}\`](${fileUrl})`];
-              if (s.handles.length > 0) {
-                parts.push(`— author(s): ${s.handles.map((h) => `@${h}`).join(', ')}`);
+              if (s.maintainers.length > 0) {
+                parts.push(`— maintainer(s): ${s.maintainers.map((h) => `@${h}`).join(', ')}`);
+              }
+              if (s.authors.length > 0) {
+                parts.push(`— author(s): ${s.authors.map((h) => `@${h}`).join(', ')}`);
               }
               if (s.discussion) {
                 parts.push(`— [existing discussion](${s.discussion})`);
@@ -175,7 +184,7 @@ jobs:
               '',
               ...sepLines,
               '',
-              `Per the [SEP Contribution Process](${readmeUrl}#contribution-process), changes to an existing SEP should start as a **discussion**, and should be advocated with the SEP's author(s) — the author maintains the proposal, so engaging them is an important part of getting a change adopted. If you haven't already, please raise your proposed change on the SEP's existing discussion linked above, or start one on the [GitHub discussion forum](${discussionsUrl}).`,
+              `Per the [SEP Contribution Process](${readmeUrl}#contribution-process), changes to an existing SEP should start as a **discussion**, and should be advocated with the SEP's maintainer and author(s) — the maintainer reviews changes to the proposal, so engaging them is an important part of getting a change adopted. If you haven't already, please raise your proposed change on the SEP's existing discussion linked above, or start one on the [GitHub discussion forum](${discussionsUrl}).`,
               '',
               'I have **marked this PR as a draft** for now. Once the change has been discussed and is ready for a maintainer to review and merge, mark it as ready for review.',
               '',
