@@ -261,4 +261,5 @@ and removal atomically.
 
 ## Changelog
 
-- `v0.0.1`: Initial draft. [#2099](https://github.com/stellar/stellar-protocol/pull/2099)
+- `v0.0.1`: Initial draft.
+  [#2099](https://github.com/stellar/stellar-protocol/pull/2099)
