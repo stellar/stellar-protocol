@@ -92,8 +92,8 @@ passes to `__check_auth` MUST use the context:
 stellar-soroban-auth/v1
 ```
 
-The payload already commits to the network ID, the invocation tree, a nonce
-and an expiration ledger, so the context does not repeat them.
+The payload already commits to the network ID, the invocation tree, a nonce and
+an expiration ledger, so the context does not repeat them.
 
 ### Derived authorization formats
 
@@ -125,8 +125,8 @@ The message SHOULD cover:
 
 A contract ID is derived from a preimage that includes the network ID
 (CAP-0046-02), so a message that includes the contract's own address does not
-need to include the network ID. A message that does not include the
-contract's address MUST include the network ID.
+need to include the network ID. A message that does not include the contract's
+address MUST include the network ID.
 
 Where possible, such a function SHOULD instead call `require_auth` on an
 account contract that verifies the key in `__check_auth`. The signer then signs
@@ -178,8 +178,8 @@ Keys already registered with the empty context or with a private context MAY
 keep working until they are migrated.
 
 To migrate a key, a contract MUST add the entry with the new context and remove
-the entry with the old one. It SHOULD do both in the same transaction. Until the
-old entry is removed, the key remains exposed through the old context.
+the entry with the old one. It SHOULD do both in the same transaction. Until
+the old entry is removed, the key remains exposed through the old context.
 
 ### SDK and documentation
 
@@ -189,10 +189,10 @@ constants.
 
 ### Format Registry
 
-| Format | Context string | Defined by |
-| --- | --- | --- |
-| Raw `signature_payload` passed to `__check_auth` | `stellar-soroban-auth/v1` | This SEP |
-| Off-chain message (SEP-0053 style) | `stellar-signed-message/v1` | This SEP |
+| Format                                           | Context string              | Defined by |
+| ------------------------------------------------ | --------------------------- | ---------- |
+| Raw `signature_payload` passed to `__check_auth` | `stellar-soroban-auth/v1`   | This SEP   |
+| Off-chain message (SEP-0053 style)               | `stellar-signed-message/v1` | This SEP   |
 
 Further formats are added by amending this table. A format entry names the
 exact bytes signed and a context string versioned with the format.
@@ -201,10 +201,10 @@ exact bytes signed and a context string versioned with the format.
 
 ### Tie the context to the format, not the project
 
-If each project chose its own context, every contract built on the same
-derived format would use a different string, even though the signed bytes are
-the same. Signers would again need per-project knowledge. Naming the format
-gives one string per format, however many projects use it.
+If each project chose its own context, every contract built on the same derived
+format would use a different string, even though the signed bytes are the same.
+Signers would again need per-project knowledge. Naming the format gives one
+string per format, however many projects use it.
 
 ### Scheme-neutral strings
 
@@ -225,8 +225,8 @@ one key at a time lets accounts close the gap on their own schedule.
 ### A SEP instead of SDK guidance alone
 
 Wallets and hardware signers need one fixed string to build against. SDK
-guidance would change the default for new contracts, but would not give
-signers a reference for formats and versions.
+guidance would change the default for new contracts, but would not give signers
+a reference for formats and versions.
 
 ### Open questions
 
@@ -250,15 +250,15 @@ reuse post-quantum keys across applications.
 
 A contract that accepts more than one context for a key, through any path,
 undoes the protection this SEP provides. Implementations SHOULD test that a
-signature made with any context other than the key's stored context is
-rejected on every verification path.
+signature made with any context other than the key's stored context is rejected
+on every verification path.
 
 ### Duplicate entries for one key
 
 If migration adds the new entry but fails to remove the old one, the key stays
-exposed through the old context. Implementations SHOULD perform the
-addition and removal atomically.
+exposed through the old context. Implementations SHOULD perform the addition
+and removal atomically.
 
 ## Changelog
 
-- `v0.0.1`: Initial draft.
+- `v0.0.1`: Initial draft. [#2099](https://github.com/stellar/stellar-protocol/pull/2099)
